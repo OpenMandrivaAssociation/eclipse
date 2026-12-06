@@ -8,7 +8,7 @@
 Epoch:		1
 Name:		eclipse
 Version:	4.43
-Release:	1
+Release:	2
 Summary:	Eclipse IDE on the Qt SWT port
 Group:		Development/Tools
 License:	EPL-2.0 and Apache-2.0
@@ -33,8 +33,6 @@ BuildRequires:	python
 BuildRequires:	swt >= 1.0-3
 BuildRequires:	osgi-annotation
 BuildRequires:	osgi-compendium
-BuildRequires:	org.osgi.service.prefs
-BuildRequires:	org.osgi.service.event
 BuildRequires:	jna
 BuildRequires:	jna-platform
 BuildRequires:	jakarta-inject-api

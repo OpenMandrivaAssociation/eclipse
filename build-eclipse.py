@@ -587,6 +587,31 @@ def wrap_jar(java_home, src_jar, symbolic, version, plugins, work, require=None)
     return write_bundle(java_home, plugins, work, symbolic, version, stage, exports, require)
 
 
+def wrap_packages(java_home, src_jar, prefixes, symbolic, version, plugins, work, extra_dir=None):
+    """Pack selected packages from a system jar into one OSGi bundle."""
+    import zipfile
+    stage = stage_dir(work)
+    with zipfile.ZipFile(src_jar) as zf:
+        for info in zf.infolist():
+            name = info.filename
+            if info.is_dir():
+                continue
+            if any(name.startswith(prefix) for prefix in prefixes):
+                zf.extract(info, stage)
+    if extra_dir and os.path.isdir(extra_dir):
+        for dp, dns, fns in os.walk(extra_dir):
+            rel = os.path.relpath(dp, extra_dir)
+            dest = stage if rel == "." else os.path.join(stage, rel)
+            os.makedirs(dest, exist_ok=True)
+            for fn in fns:
+                if fn.endswith(".class"):
+                    shutil.copy2(os.path.join(dp, fn), os.path.join(dest, fn))
+    exports = sorted(packages_in(stage))
+    if not exports:
+        raise SystemExit("no packages wrapped from " + src_jar + " for " + symbolic)
+    return write_bundle(java_home, plugins, work, symbolic, version, stage, exports)
+
+
 def wrap_swt(java_home, swt_jar, plugins, work):
     import zipfile
     stage = stage_dir(work)
@@ -704,8 +729,6 @@ def ltk_stub(java_home, om, classes, classpath, work):
 def system_jars():
     names = [
         "/usr/share/java/osgi-annotation.jar",
-        "/usr/share/java/org.osgi.service.prefs.jar",
-        "/usr/share/java/org.osgi.service.event.jar",
         "/usr/share/java/osgi-compendium.jar",
         "/usr/share/java/jna.jar",
         "/usr/share/java/jna-platform.jar",
@@ -811,7 +834,7 @@ def build_ours(java_home, om, plugins, work, swt_jar):
         swt_jar,
         "/usr/share/java/jakarta.annotation-api.jar",
         os.path.join(plugins, "org.eclipse.osgi.jar"),
-        "/usr/share/java/org.osgi.service.event.jar",
+        "/usr/share/java/osgi-compendium.jar",
     ])
     files = walk_java([welcome, reg], keep_all)
     ok = compile_bundle(java_home, "om", files, cp, classes, work, False)
@@ -1004,8 +1027,19 @@ def main():
         classes_for[bundle] = classes
     print("compiled", len(built))
     wrap_swt(java_home, args.swt_jar, plugins, args.work)
-    wrap_jar(java_home, "/usr/share/java/org.osgi.service.event.jar", "org.osgi.service.event", "1.4.1", plugins, args.work)
-    wrap_jar(java_home, "/usr/share/java/org.osgi.service.prefs.jar", "org.osgi.service.prefs", "1.1.2", plugins, args.work)
+    # aarch64 cooker does not publish the standalone event and prefs jars.
+    # osgi-compendium has the same service classes. EventTopics is compiled
+    # with the stubs and added so the 1.4 import range stays satisfied.
+    compendium = "/usr/share/java/osgi-compendium.jar"
+    wrap_packages(
+        java_home, compendium, ["org/osgi/service/event/"],
+        "org.osgi.service.event", "1.4.1", plugins, args.work,
+        extra_dir=os.path.join(args.work, "osgiext"),
+    )
+    wrap_packages(
+        java_home, compendium, ["org/osgi/service/prefs/"],
+        "org.osgi.service.prefs", "1.1.2", plugins, args.work,
+    )
     wrap_jar(java_home, "/usr/share/java/jakarta.inject-api.jar", "jakarta.inject", "2.0.1", plugins, args.work)
     wrap_jar(java_home, "/usr/share/java/jakarta.annotation-api.jar", "jakarta.annotation-api", "3.0.0", plugins, args.work)
     wrap_jar(java_home, "/usr/share/java/jna.jar", "com.sun.jna", "5.19.1", plugins, args.work)
