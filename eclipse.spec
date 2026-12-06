@@ -18,6 +18,11 @@ Source0:	eclipse.platform.ui-6863d5e.tar.xz
 Source1:	eclipse.platform-a399aac.tar.xz
 Source2:	eclipse.equinox-24ff6c2.tar.xz
 Source3:	eclipse.emf-b940729.tar.xz
+Source4:	build-eclipse.py
+Source5:	eclipse.sh
+Source6:	eclipse.desktop
+# Snapshot of the om/ directory in this repository.
+Source7:	eclipse-om.tar.xz
 
 Patch0:		eclipse-jface-qt-islinux.patch
 Patch1:		eclipse-filesystem-natives.patch
@@ -56,15 +61,16 @@ popd
 pushd eclipse.platform
 %patch -P 1 -p1
 popd
+tar -xf %{SOURCE7}
 
 %build
 export JAVA_HOME=%{_jvmdir}/java-openjdk
-python -u %{_sourcedir}/build-eclipse.py \
+python -u %{SOURCE4} \
 	--ui eclipse.platform.ui \
 	--platform eclipse.platform \
 	--equinox eclipse.equinox \
 	--emf eclipse.emf \
-	--om %{_sourcedir}/om \
+	--om om \
 	--swt-jar %{_javadir}/swt.jar \
 	--work %{_builddir}/eclipse-work \
 	--dest %{_builddir}/eclipse-image
@@ -73,10 +79,10 @@ python -u %{_sourcedir}/build-eclipse.py \
 mkdir -p %{buildroot}%{_libdir}/eclipse
 cp -a %{_builddir}/eclipse-image/. %{buildroot}%{_libdir}/eclipse/
 mkdir -p %{buildroot}%{_bindir}
-sed 's|@LIBDIR@|%{_libdir}|g' %{_sourcedir}/eclipse.sh > %{buildroot}%{_bindir}/eclipse
+sed 's|@LIBDIR@|%{_libdir}|g' %{SOURCE5} > %{buildroot}%{_bindir}/eclipse
 chmod 755 %{buildroot}%{_bindir}/eclipse
 mkdir -p %{buildroot}%{_datadir}/applications
-install -m 644 %{_sourcedir}/eclipse.desktop %{buildroot}%{_datadir}/applications/eclipse.desktop
+install -m 644 %{SOURCE6} %{buildroot}%{_datadir}/applications/eclipse.desktop
 cp eclipse.platform.ui/LICENSE LICENSE.ui
 cp eclipse.platform/LICENSE LICENSE.platform
 cp eclipse.equinox/LICENSE LICENSE.equinox
