@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Eclipse
+GenericName=Integrated Development Environment
+Comment=Eclipse IDE on the Qt SWT port
+Exec=eclipse
+Terminal=false
+Type=Application
+Categories=Development;IDE;Java;
+StartupNotify=true

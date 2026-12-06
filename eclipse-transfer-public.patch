@@ -1,0 +1,88 @@
+diff --git a/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/MarkerTransfer.java b/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/MarkerTransfer.java
+index 05c63b2..a9f6457 100644
+--- a/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/MarkerTransfer.java
++++ b/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/MarkerTransfer.java
+@@ -112,7 +112,7 @@ public class MarkerTransfer extends ByteArrayTransfer {
+ 	 * OLE.DV_E_TYMED.
+ 	 */
+ 	@Override
+-	protected void javaToNative(Object object, TransferData transferData) {
++	public void javaToNative(Object object, TransferData transferData) {
+ 		/**
+ 		 * Transfer data is an array of markers.  Serialized version is:
+ 		 * (int) number of markers
+@@ -161,7 +161,7 @@ public class MarkerTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected Object nativeToJava(TransferData transferData) {
++	public Object nativeToJava(TransferData transferData) {
+ 		byte[] bytes = (byte[]) super.nativeToJava(transferData);
+ 		try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes))) {
+ 
+diff --git a/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/ResourceTransfer.java b/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/ResourceTransfer.java
+index 723a6f2..3e67774 100644
+--- a/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/ResourceTransfer.java
++++ b/bundles/org.eclipse.ui.ide/extensions/org/eclipse/ui/part/ResourceTransfer.java
+@@ -113,7 +113,7 @@ public class ResourceTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected void javaToNative(Object data, TransferData transferData) {
++	public void javaToNative(Object data, TransferData transferData) {
+ 		if (!(data instanceof IResource[] resources)) {
+ 			return;
+ 		}
+@@ -148,7 +148,7 @@ public class ResourceTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected Object nativeToJava(TransferData transferData) {
++	public Object nativeToJava(TransferData transferData) {
+ 		/**
+ 		 * The resource serialization format is:
+ 		 *  (int) number of resources
+diff --git a/bundles/org.eclipse.ui.workbench.texteditor/src/org/eclipse/ui/texteditor/templates/TemplatesTransfer.java b/bundles/org.eclipse.ui.workbench.texteditor/src/org/eclipse/ui/texteditor/templates/TemplatesTransfer.java
+index 1b388c1..c8353b1 100644
+--- a/bundles/org.eclipse.ui.workbench.texteditor/src/org/eclipse/ui/texteditor/templates/TemplatesTransfer.java
++++ b/bundles/org.eclipse.ui.workbench.texteditor/src/org/eclipse/ui/texteditor/templates/TemplatesTransfer.java
+@@ -58,7 +58,7 @@ class TemplatesTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected void javaToNative(Object object, TransferData transferData) {
++	public void javaToNative(Object object, TransferData transferData) {
+ 		if (object == null || !(object instanceof TemplatePersistenceData[]) || !isSupportedType(transferData)) {
+ 			fObject= null ;
+ 			return;
+@@ -68,7 +68,7 @@ class TemplatesTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected Object nativeToJava(TransferData transferData) {
++	public Object nativeToJava(TransferData transferData) {
+ 		Object result= super.nativeToJava(transferData);
+ 		if (!(result instanceof byte[]) || !TYPE_NAME.equals(new String((byte[]) result))) {
+ 			return null ;
+diff --git a/bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/part/PluginTransfer.java b/bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/part/PluginTransfer.java
+index ba9e317..2c9a1a9 100644
+--- a/bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/part/PluginTransfer.java
++++ b/bundles/org.eclipse.ui.workbench/eclipseui/org/eclipse/ui/part/PluginTransfer.java
+@@ -87,7 +87,7 @@ public class PluginTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected void javaToNative(Object data, TransferData transferData) {
++	public void javaToNative(Object data, TransferData transferData) {
+ 		PluginTransferData realData = (PluginTransferData) data;
+ 		if (data == null) {
+ 			return;
+@@ -106,7 +106,7 @@ public class PluginTransfer extends ByteArrayTransfer {
+ 	}
+ 
+ 	@Override
+-	protected Object nativeToJava(TransferData transferData) {
++	public Object nativeToJava(TransferData transferData) {
+ 		try {
+ 			byte[] bytes = (byte[]) super.nativeToJava(transferData);
+ 			ByteArrayInputStream in = new ByteArrayInputStream(bytes);

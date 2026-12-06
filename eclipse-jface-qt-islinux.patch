@@ -1,0 +1,14 @@
+diff --git a/bundles/org.eclipse.jface/src/org/eclipse/jface/util/Util.java b/bundles/org.eclipse.jface/src/org/eclipse/jface/util/Util.java
+index f2bad8e..63bdf18 100644
+--- a/bundles/org.eclipse.jface/src/org/eclipse/jface/util/Util.java
++++ b/bundles/org.eclipse.jface/src/org/eclipse/jface/util/Util.java
+@@ -570,7 +570,8 @@ public final class Util {
+ 	 */
+ 	public static boolean isLinux() {
+ 		final String ws = SWT.getPlatform();
+-		return WS_GTK.equals(ws);
++		// OpenMandriva SWT reports "qt". Treat that as Linux the same way GTK is.
++		return WS_GTK.equals(ws) || "qt".equals(ws);
+ 	}
+ 
+ 	/**

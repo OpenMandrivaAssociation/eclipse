@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<application:Application xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:application="http://www.eclipse.org/ui/2010/UIModel/application"
+    xmlns:basic="http://www.eclipse.org/ui/2010/UIModel/application/ui/basic"
+    xmi:id="app" elementId="org.openmandriva.eclipse.qt">
+  <children xsi:type="basic:TrimmedWindow" xmi:id="win" elementId="main.window"
+      label="Eclipse on Qt" x="80" y="60" width="1100" height="720">
+    <children xsi:type="basic:PartStack" xmi:id="stack" elementId="main.stack" selectedElement="part">
+      <children xsi:type="basic:Part" xmi:id="part" elementId="main.part"
+          label="Welcome" closeable="false"
+          contributionURI="bundleclass://org.openmandriva.eclipse.qt/org.openmandriva.eclipse.qt.WelcomePart"/>
+    </children>
+  </children>
+</application:Application>

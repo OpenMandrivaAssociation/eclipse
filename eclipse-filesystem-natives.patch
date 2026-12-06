@@ -1,0 +1,15 @@
+diff --git a/resources/bundles/org.eclipse.core.filesystem/src/org/eclipse/core/internal/filesystem/local/LocalFileNativesManager.java b/resources/bundles/org.eclipse.core.filesystem/src/org/eclipse/core/internal/filesystem/local/LocalFileNativesManager.java
+index ad42b27..51ea4fa 100644
+--- a/resources/bundles/org.eclipse.core.filesystem/src/org/eclipse/core/internal/filesystem/local/LocalFileNativesManager.java
++++ b/resources/bundles/org.eclipse.core.filesystem/src/org/eclipse/core/internal/filesystem/local/LocalFileNativesManager.java
+@@ -76,7 +76,9 @@ public class LocalFileNativesManager {
+ 			if (views.contains("posix")) { //$NON-NLS-1$
+ 				HANDLER = new PosixHandler();
+ 			} else if (views.contains("dos")) { //$NON-NLS-1$
+-				HANDLER = new Win32Handler();
++				// Win32Handler needs the jextract com.microsoft.windows bindings, which this
++				// Linux build does not ship. The DOS attribute view is not used here.
++				HANDLER = new DefaultHandler();
+ 			} else {
+ 				HANDLER = new DefaultHandler();
+ 			}
